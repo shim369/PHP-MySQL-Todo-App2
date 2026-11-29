@@ -58,19 +58,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
                 <form method="post">
                     <div class="mb-3">
                         <label class="form-label" for="name">NAME</label>
-                        <input type="text" id="name" name="name" value="<?php echo $name; ?>" class="form-control">
+                        <input type="text" id="name" name="name" value="<?php echo h($name); ?>" class="form-control">
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="url">URL</label>
-                        <input type="text" id="url" name="url" value="<?php echo $url; ?>" class="form-control">
+                        <input type="text" id="url" name="url" value="<?php echo h($url); ?>" class="form-control">
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="deadline">DEADLINE</label>
-                        <input type="date" id="deadline" name="deadline" value="<?php echo $deadline; ?>" class="form-control">
+                        <input type="date" id="deadline" name="deadline" value="<?php echo h($deadline); ?>" class="form-control">
                     </div>
                     <button type="submit" name="submit" class="btn btn-success">Submit</button>
                     <a class="btn btn-info text-white" type="submit" name="cancel" href="./">Cancel</a>
-                    <input type="hidden" name="id" value="<?php echo $id; ?>">
+                    <input type="hidden" name="id" value="<?php echo h($id); ?>">
                 </form>
             </div>
         </div>

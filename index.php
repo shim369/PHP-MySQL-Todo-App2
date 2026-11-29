@@ -31,15 +31,19 @@
                         die("Invalid query!");
                     }
                     while ($row = $result->fetch_assoc()) {
+                        $id = (int) $row['id'];
+                        $name = h($row['name']);
+                        $url = h($row['url']);
+                        $deadline = h($row['deadline']);
                         echo "
                     <tr>
-                        <td>$row[id]</td>
-                        <td>$row[name]</td>
-                        <td>$row[url]</td>
-                        <td>$row[deadline]</td>
+                        <td>$id</td>
+                        <td>$name</td>
+                        <td>$url</td>
+                        <td>$deadline</td>
                         <td>
-                        <a class='btn btn-success' href='edit.php?id=$row[id]'>Edit</a>
-                        <a class='btn btn-danger' href='delete.php?id=$row[id]'>Delete</a>
+                        <a class='btn btn-success' href='edit.php?id=$id'>Edit</a>
+                        <a class='btn btn-danger' href='delete.php?id=$id'>Delete</a>
                         </td>
                     </tr>
                     ";

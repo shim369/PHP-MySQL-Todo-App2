@@ -8,4 +8,9 @@ $conn = new mysqli($servername, $username, $password, $db_name, $port);
 if($conn->connect_error) {
     die("Connection failed".$conn->connect_error);
 }
+
+// Escape a value for HTML output.
+function h($value) {
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
 ?>
