@@ -1,81 +1,162 @@
 <?php
 include "connection.php";
 
-$id = $name = $url = $deadline = $error = $success = "";
+$categories = ['Frontend', 'Backend', 'Design', 'Planning'];
+$priorities = ['high', 'medium', 'low'];
+$id = filter_var($_POST['id'] ?? $_GET['id'] ?? null, FILTER_VALIDATE_INT);
+$error = '';
+$notFound = $id === false || $id === null || $id < 1;
+$values = [
+    'name' => '',
+    'url' => '',
+    'deadline' => '',
+    'category' => 'Planning',
+    'priority' => 'medium',
+    'memo' => '',
+];
 
-if ($_SERVER['REQUEST_METHOD'] == 'GET') {
-    if (!isset($_GET['id'])) {
-        header("location:/php_crud/");
-        exit;
-    }
-    $id = $_GET['id'];
-    $stmt = $conn->prepare("SELECT * FROM tasks WHERE id=?");
+if (!$notFound) {
+    $stmt = $conn->prepare("SELECT name, url, deadline, category, priority, memo FROM tasks WHERE id = ?");
     $stmt->bind_param("i", $id);
     $stmt->execute();
     $result = $stmt->get_result();
-
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
-        $name = $row["name"];
-        $url = $row["url"];
-        $deadline = $row["deadline"];
+    $task = $result->fetch_assoc();
+    $stmt->close();
+    if ($task === null) {
+        $notFound = true;
     } else {
-        header("location:/php_crud/");
-        exit;
+        foreach ($values as $field => $_) {
+            $values[$field] = (string) ($task[$field] ?? '');
+        }
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$notFound) {
+    require_csrf_token();
+    foreach ($values as $field => $_) {
+        $values[$field] = trim((string) ($_POST[$field] ?? ''));
     }
 
-    $stmt->close();
-} elseif ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $id = $_POST['id'];
-    $name = $_POST["name"];
-    $url = $_POST["url"];
-    $deadline = $_POST["deadline"];
+    if ($values['name'] === '') {
+        $error = 'タスク名を入力してください。';
+    } elseif (text_length($values['name']) > 80) {
+        $error = 'タスク名は80文字以内で入力してください。';
+    } elseif ($values['url'] !== '' && (!valid_url($values['url']) || text_length($values['url']) > 255)) {
+        $error = 'URLはhttpまたはhttpsから始まる有効なURLを255文字以内で入力してください。';
+    } elseif ($values['deadline'] !== '' && !valid_date($values['deadline'])) {
+        $error = '期限日を正しく入力してください。';
+    } elseif (!in_array($values['category'], $categories, true)) {
+        $error = 'カテゴリの選択が正しくありません。';
+    } elseif (!in_array($values['priority'], $priorities, true)) {
+        $error = '優先度の選択が正しくありません。';
+    } elseif (text_length($values['memo']) > 140) {
+        $error = 'メモは140文字以内で入力してください。';
+    } else {
+        $stmt = $conn->prepare(
+            "UPDATE tasks
+             SET name = ?, url = NULLIF(?, ''), deadline = NULLIF(?, ''), category = ?, priority = ?, memo = ?
+             WHERE id = ?"
+        );
+        $stmt->bind_param(
+            "ssssssi",
+            $values['name'],
+            $values['url'],
+            $values['deadline'],
+            $values['category'],
+            $values['priority'],
+            $values['memo'],
+            $id
+        );
+        $stmt->execute();
+        $stmt->close();
+        header("Location: index.php", true, 303);
+        exit;
+    }
+}
 
-    $stmt = $conn->prepare("UPDATE tasks SET name=?, url=?, deadline=? WHERE id=?");
-    $stmt->bind_param("sssi", $name, $url, $deadline, $id);
-    $stmt->execute();
-    $stmt->close();
-    header("location:/php_crud/");
+if ($notFound) {
+    http_response_code(404);
 }
 ?>
-
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Todo | PHP MySQL Todo App</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= $notFound ? 'タスクが見つかりません' : 'タスクを編集' ?> — TaskFlow</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
 </head>
-
-<body class="bg-light">
-    <?php include('header.php'); ?>
-    <main>
-        <div class="container mt-5">
-            <h1 class="text-center">Edit Todo</h1>
-            <div class="col-lg-6 m-auto">
-                <form method="post">
-                    <div class="mb-3">
-                        <label class="form-label" for="name">NAME</label>
-                        <input type="text" id="name" name="name" value="<?php echo h($name); ?>" class="form-control">
+<body>
+    <?php include 'header.php'; ?>
+    <main class="container">
+        <section>
+            <?php if ($notFound): ?>
+                <div class="card not-found">
+                    <h1 class="section-title">タスクが見つかりません</h1>
+                    <p class="section-subtitle">一覧に戻って、別のタスクを選択してください。</p>
+                    <p><a class="btn-secondary" href="index.php">一覧へ戻る</a></p>
+                </div>
+            <?php else: ?>
+                <div class="page-heading">
+                    <div class="section-eyebrow">Update Task</div>
+                    <h1 class="hero-title">タスクを編集</h1>
+                    <p class="hero-desc">内容を更新して、タスクの進行状況を整理します。</p>
+                </div>
+                <div class="card form-card">
+                    <div class="card-body">
+                        <?php if ($error !== ''): ?>
+                            <div class="form-error" role="alert"><?= h($error) ?></div>
+                        <?php endif; ?>
+                        <form method="post">
+                            <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
+                            <input type="hidden" name="id" value="<?= (int) $id ?>">
+                            <div class="form-group">
+                                <label class="form-label" for="name">タスク名 *</label>
+                                <input class="form-control" id="name" name="name" type="text" value="<?= h($values['name']) ?>" required maxlength="80">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="category">カテゴリ</label>
+                                    <select class="form-control" id="category" name="category">
+                                        <?php foreach ($categories as $category): ?>
+                                            <option value="<?= h($category) ?>" <?= $values['category'] === $category ? 'selected' : '' ?>><?= h($category) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="priority">優先度</label>
+                                    <select class="form-control" id="priority" name="priority">
+                                        <option value="high" <?= $values['priority'] === 'high' ? 'selected' : '' ?>>High（高）</option>
+                                        <option value="medium" <?= $values['priority'] === 'medium' ? 'selected' : '' ?>>Medium（中）</option>
+                                        <option value="low" <?= $values['priority'] === 'low' ? 'selected' : '' ?>>Low（低）</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="deadline">期限日</label>
+                                    <input class="form-control" id="deadline" name="deadline" type="date" value="<?= h($values['deadline']) ?>">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="url">関連URL（任意）</label>
+                                    <input class="form-control" id="url" name="url" type="url" value="<?= h($values['url']) ?>" maxlength="255">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="memo">メモ（任意）</label>
+                                <textarea class="form-control" id="memo" name="memo" maxlength="140"><?= h($values['memo']) ?></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <a class="btn-secondary" href="index.php">キャンセル</a>
+                                <button class="btn-save" type="submit">変更を保存</button>
+                            </div>
+                        </form>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="url">URL</label>
-                        <input type="text" id="url" name="url" value="<?php echo h($url); ?>" class="form-control">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="deadline">DEADLINE</label>
-                        <input type="date" id="deadline" name="deadline" value="<?php echo h($deadline); ?>" class="form-control">
-                    </div>
-                    <button type="submit" name="submit" class="btn btn-success">Submit</button>
-                    <a class="btn btn-info text-white" type="submit" name="cancel" href="./">Cancel</a>
-                    <input type="hidden" name="id" value="<?php echo h($id); ?>">
-                </form>
-            </div>
-        </div>
+                </div>
+            <?php endif; ?>
+        </section>
     </main>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+    <footer><div class="container footer-inner"><span>TaskFlow — Clean Slate &amp; Subtle Mesh Grain UI</span><a class="footer-link" href="index.php#tasks">タスク一覧へ</a></div></footer>
 </body>
-
 </html>
