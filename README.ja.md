@@ -4,22 +4,28 @@
 
 素の PHP・MySQL(mysqli) で作った Todo アプリです。メッシュグラデーションと控えめなフィルムグレインを使った画面で、タスクの作成・閲覧・編集・完了切替・削除ができます。クエリにはプリペアドステートメントを使っています。
 
+![TaskFlowの画面](docs/screenshot.png)
+
 | | 技術 |
 |---|---|
 | サーバー | PHP / mysqli(プリペアドステートメント) |
 | データベース | MySQL |
 | 画面 | HTML / CSS / JavaScript |
 
-## ページ
+## ディレクトリ構成
 
 | ファイル | 内容 |
 |---|---|
-| `index.php` | タスクの一覧 |
-| `create.php` | タスクを追加 |
-| `edit.php?id=` | タスクを編集 |
-| `toggle.php` | タスクの完了状態を切替 |
-| `delete.php` | タスクを削除（POST） |
-| `style.css` / `app.js` | デザインと一覧の検索・絞り込み・並び替え |
+| `public/index.php` | タスクの一覧 |
+| `public/create.php` | タスクを追加 |
+| `public/edit.php` | タスクを編集 |
+| `public/toggle.php` | タスクの完了状態を切替 |
+| `public/delete.php` | タスクを削除（POST） |
+| `public/assets/` | CSS・JavaScript |
+| `public/router.php` | 開発サーバー用ルーター |
+| `app/` | データベース接続と共通ヘッダー |
+| `docs/` | スクリーンショット |
+| `.env.example` | データベース接続設定のサンプル |
 
 ## 起動方法
 
@@ -52,9 +58,13 @@ ALTER TABLE tasks
   ADD COLUMN created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
 ```
 
-接続情報は環境変数(`DB_HOST`・`DB_USER`・`DB_PASSWORD`・`DB_NAME`・`DB_PORT`)から読みます。
-省略すると `localhost`・`root`・空のパスワード・`phpcrud`・`3306` になります。
+`.env.example` を `.env` にコピーし、接続情報を設定してください。`.env` はGitに追加されません。
+設定はPHPのINI形式です。特殊文字を含む値はダブルクォートで囲んでください。`DB_SOCKET` は `DB_HOST=localhost` でUnixソケットを使用する場合に指定します。環境変数で同じ名前を指定すると `.env` より優先されます。
 
 ```bash
-DB_PASSWORD=<MySQLのパスワード> php -S localhost:8000   # http://localhost:8000
+cp .env.example .env
+# .env を編集
+php -S 127.0.0.1:8000 -t public public/router.php   # http://localhost:8000
 ```
+
+**安全上の注意:** Webサーバーのドキュメントルートは必ず `public/` に設定し、`.env` や `app/` を公開しないでください。PHPの開発サーバーでは上記のルーターを使用してください。Webサーバーの設定後は外部から `.env` を取得できないことを確認してください。

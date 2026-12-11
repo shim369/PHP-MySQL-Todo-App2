@@ -4,22 +4,28 @@
 
 A Todo app built with plain PHP and MySQL (mysqli). Its mesh-gradient and subtle film-grain interface supports creating, viewing, editing, completing and deleting tasks. Queries use prepared statements.
 
+![TaskFlow screenshot](docs/screenshot.png)
+
 | | Stack |
 |---|---|
 | Server | PHP / mysqli (prepared statements) |
 | Database | MySQL |
 | UI | HTML / CSS / JavaScript |
 
-## Pages
+## Project structure
 
 | File | Content |
 |---|---|
-| `index.php` | Task list |
-| `create.php` | Add a task |
-| `edit.php?id=` | Edit a task |
-| `toggle.php` | Toggle task completion |
-| `delete.php` | Delete a task (POST) |
-| `style.css` / `app.js` | Design and list filtering, search and sorting |
+| `public/index.php` | Task list |
+| `public/create.php` | Add a task |
+| `public/edit.php` | Edit a task |
+| `public/toggle.php` | Toggle task completion |
+| `public/delete.php` | Delete a task (POST) |
+| `public/assets/` | CSS and JavaScript |
+| `public/router.php` | Development server router |
+| `app/` | Database connection and shared header |
+| `docs/` | Screenshot |
+| `.env.example` | Sample database configuration |
 
 ## Getting started
 
@@ -52,9 +58,13 @@ ALTER TABLE tasks
   ADD COLUMN created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
 ```
 
-The connection settings are read from environment variables (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_PORT`).
-They default to `localhost`, `root`, an empty password, `phpcrud` and `3306`.
+Copy `.env.example` to `.env` and set your database connection values. `.env` is excluded from Git.
+The file uses PHP INI syntax; wrap values containing special characters in double quotes. Set `DB_SOCKET` when using a Unix socket with `DB_HOST=localhost`. Environment variables take precedence over values in `.env`.
 
 ```bash
-DB_PASSWORD=<your MySQL password> php -S localhost:8000   # http://localhost:8000
+cp .env.example .env
+# Edit .env
+php -S 127.0.0.1:8000 -t public public/router.php   # http://localhost:8000
 ```
+
+**Security:** Always set the web server's document root to `public/`; never expose `.env` or `app/`. Use the router above with PHP's development server. Verify that `.env` cannot be downloaded after deployment.
