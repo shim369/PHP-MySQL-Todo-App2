@@ -1,20 +1,26 @@
-<header class="p-2 shadow">
-    <nav class="navbar navbar-expand-lg">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="./">PHP MySQL Todo App</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo02" aria-controls="navbarTogglerDemo02" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
+<svg class="grain-overlay" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <filter id="filmGrainFilter">
+        <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch"></feTurbulence>
+        <feColorMatrix type="saturate" values="0"></feColorMatrix>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#filmGrainFilter)"></rect>
+</svg>
+<header>
+    <div class="container header-inner">
+        <a class="brand" href="index.php">
+            <span class="brand-mark">TF</span>
+            <span>TaskFlow</span>
+        </a>
+        <div class="header-actions">
+            <nav class="nav-links" aria-label="セクション移動">
+                <a href="index.php#overview">Overview</a>
+                <a href="index.php#summary">Summary</a>
+                <a href="index.php#tasks">Tasks</a>
+            </nav>
+            <button type="button" class="noise-btn" id="noiseToggleBtn" data-mode="subtle" title="フィルムグレインの質感を切り替え">
+                <span class="noise-dot"></span>
+                <span id="noiseLabel">Noise: Subtle</span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarTogglerDemo02">
-                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link" href="./">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="./create.php">Add Todo</a>
-                    </li>
-                </ul>
-            </div>
         </div>
-    </nav>
+    </div>
 </header>
