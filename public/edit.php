@@ -1,5 +1,5 @@
 <?php
-include "connection.php";
+require __DIR__ . '/../app/connection.php';
 
 $categories = ['Frontend', 'Backend', 'Design', 'Planning'];
 $priorities = ['high', 'medium', 'low'];
@@ -84,11 +84,11 @@ if ($notFound) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $notFound ? 'タスクが見つかりません' : 'タスクを編集' ?> — TaskFlow</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/app.js" defer></script>
 </head>
 <body>
-    <?php include 'header.php'; ?>
+    <?php require __DIR__ . '/../app/header.php'; ?>
     <main class="container">
         <section>
             <?php if ($notFound): ?>

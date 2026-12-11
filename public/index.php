@@ -1,5 +1,5 @@
 <?php
-include "connection.php";
+require __DIR__ . '/../app/connection.php';
 
 $result = $conn->query(
     "SELECT id, name, url, deadline, category, priority, memo, completed, created_at
@@ -49,11 +49,11 @@ $priorityLabels = ['high' => 'High', 'medium' => 'Medium', 'low' => 'Low'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TaskFlow — Todo ワークスペース</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/app.js" defer></script>
 </head>
 <body>
-    <?php include 'header.php'; ?>
+    <?php require __DIR__ . '/../app/header.php'; ?>
     <main class="container">
         <section id="overview" class="hero-grid">
             <div class="hero-copy">

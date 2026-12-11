@@ -3,12 +3,33 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
-$servername = getenv("DB_HOST") ?: "localhost";
-$username = getenv("DB_USER") ?: "root";
-$password = getenv("DB_PASSWORD") ?: "";
-$db_name = getenv("DB_NAME") ?: "phpcrud";
-$port = (int) (getenv("DB_PORT") ?: 3306);
-$conn = new mysqli($servername, $username, $password, $db_name, $port);
+$envFile = __DIR__ . '/../.env';
+$env = [];
+if (file_exists($envFile)) {
+    $env = @parse_ini_file($envFile, false, INI_SCANNER_RAW);
+    if ($env === false) {
+        error_log('Unable to parse .env configuration.');
+        throw new RuntimeException('Unable to read database configuration.');
+    }
+}
+
+$dbSetting = static function (string $name, string $default) use ($env): string {
+    $value = getenv($name);
+    return $value !== false ? $value : ($env[$name] ?? $default);
+};
+
+$servername = $dbSetting("DB_HOST", "localhost");
+$username = $dbSetting("DB_USER", "root");
+$password = $dbSetting("DB_PASSWORD", "");
+$db_name = $dbSetting("DB_NAME", "phpcrud");
+$port = filter_var($dbSetting("DB_PORT", "3306"), FILTER_VALIDATE_INT, [
+    'options' => ['min_range' => 1, 'max_range' => 65535],
+]);
+if ($port === false) {
+    throw new RuntimeException('DB_PORT must be a valid port number.');
+}
+$socket = $dbSetting("DB_SOCKET", "");
+$conn = new mysqli($servername, $username, $password, $db_name, $port, $socket !== '' ? $socket : null);
 if($conn->connect_error) {
     die("Connection failed".$conn->connect_error);
 }

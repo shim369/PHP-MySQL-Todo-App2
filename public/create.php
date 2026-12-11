@@ -1,5 +1,5 @@
 <?php
-include "connection.php";
+require __DIR__ . '/../app/connection.php';
 
 $categories = ['Frontend', 'Backend', 'Design', 'Planning'];
 $priorities = ['high', 'medium', 'low'];
@@ -60,11 +60,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>新規タスク — TaskFlow</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/app.js" defer></script>
 </head>
 <body>
-    <?php include 'header.php'; ?>
+    <?php require __DIR__ . '/../app/header.php'; ?>
     <main class="container">
         <section>
             <div class="page-heading">

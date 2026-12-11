@@ -1,5 +1,5 @@
 <?php
-include "connection.php";
+require __DIR__ . '/../app/connection.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: index.php", true, 303);
