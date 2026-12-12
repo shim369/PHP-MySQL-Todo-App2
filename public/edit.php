@@ -15,6 +15,10 @@ $values = [
     'memo' => '',
 ];
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf_token();
+}
+
 if (!$notFound) {
     $stmt = $conn->prepare("SELECT name, url, deadline, category, priority, memo FROM tasks WHERE id = ?");
     $stmt->bind_param("i", $id);
@@ -32,26 +36,9 @@ if (!$notFound) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$notFound) {
-    require_csrf_token();
-    foreach ($values as $field => $_) {
-        $values[$field] = trim((string) ($_POST[$field] ?? ''));
-    }
-
-    if ($values['name'] === '') {
-        $error = 'タスク名を入力してください。';
-    } elseif (text_length($values['name']) > 80) {
-        $error = 'タスク名は80文字以内で入力してください。';
-    } elseif ($values['url'] !== '' && (!valid_url($values['url']) || text_length($values['url']) > 255)) {
-        $error = 'URLはhttpまたはhttpsから始まる有効なURLを255文字以内で入力してください。';
-    } elseif ($values['deadline'] !== '' && !valid_date($values['deadline'])) {
-        $error = '期限日を正しく入力してください。';
-    } elseif (!in_array($values['category'], $categories, true)) {
-        $error = 'カテゴリの選択が正しくありません。';
-    } elseif (!in_array($values['priority'], $priorities, true)) {
-        $error = '優先度の選択が正しくありません。';
-    } elseif (text_length($values['memo']) > 140) {
-        $error = 'メモは140文字以内で入力してください。';
-    } else {
+    $values = task_input($values);
+    $error = validate_task($values, $categories, $priorities);
+    if ($error === '') {
         $stmt = $conn->prepare(
             "UPDATE tasks
              SET name = ?, url = NULLIF(?, ''), deadline = NULLIF(?, ''), category = ?, priority = ?, memo = ?
@@ -136,7 +123,7 @@ if ($notFound) {
                             <div class="form-row">
                                 <div class="form-group">
                                     <label class="form-label" for="deadline">期限日</label>
-                                    <input class="form-control" id="deadline" name="deadline" type="date" value="<?= h($values['deadline']) ?>">
+                                    <input class="form-control" id="deadline" name="deadline" type="date" min="1000-01-01" max="9999-12-31" value="<?= h($values['deadline']) ?>">
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label" for="url">関連URL（任意）</label>

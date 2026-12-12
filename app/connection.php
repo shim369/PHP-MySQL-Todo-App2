@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/task_validation.php';
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
@@ -60,25 +62,4 @@ function require_csrf_token(): void
     }
 }
 
-function text_length(string $value): int
-{
-    $matched = preg_match_all('/./us', $value, $characters);
-    return $matched === false ? PHP_INT_MAX : $matched;
-}
-
-function valid_date(string $value): bool
-{
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
-        return false;
-    }
-
-    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-    return $date !== false && $date->format('Y-m-d') === $value;
-}
-
-function valid_url(string $value): bool
-{
-    $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
-    return filter_var($value, FILTER_VALIDATE_URL) !== false && in_array($scheme, ['http', 'https'], true);
-}
 ?>
