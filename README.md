@@ -12,6 +12,20 @@ A Todo app built with plain PHP and MySQL (mysqli). Its mesh-gradient and subtle
 | Database | MySQL |
 | UI | HTML / CSS / JavaScript |
 
+## Requirements and changes from the original
+
+- PHP 8.0 or later with `mysqli`, mysqlnd and sessions. Syntax has been checked with PHP 8.5.
+- MySQL 8.x is the target; integration has been checked with MySQL 8.4.
+- The original name, URL and deadline fields have been extended with category, priority, memo, completion and creation time. The Bootstrap UI was redesigned, and the public document root and development router were added.
+- State changes use POST and session-based CSRF tokens. Server-side validation restricts URLs to HTTP(S) and dates to the MySQL DATE range.
+- The list supports keyword, status, category and priority filters, and sorting by creation time, priority or deadline. Pages contain 12 tasks; summary metrics always cover all tasks.
+
+## Usage
+
+- Task names are required and limited to 80 characters; memos are optional and limited to 140 characters. Choose categories and priorities from the options shown.
+- Select list filters and press Apply. Filters are preserved when changing pages; Clear resets them. Keywords match names, memos, categories and URLs.
+- Use the checkbox to change completion status. If JavaScript is disabled, use the displayed save button after changing it.
+
 ## Project structure
 
 | File | Content |
@@ -23,7 +37,8 @@ A Todo app built with plain PHP and MySQL (mysqli). Its mesh-gradient and subtle
 | `public/delete.php` | Delete a task (POST) |
 | `public/assets/` | CSS and JavaScript |
 | `public/router.php` | Development server router |
-| `app/` | Database connection and shared header |
+| `app/` | Database connection, input validation and shared header |
+| `tests/` | Input validation tests |
 | `docs/` | Screenshot |
 | `.env.example` | Sample database configuration |
 
@@ -67,4 +82,6 @@ cp .env.example .env
 php -S 127.0.0.1:8000 -t public public/router.php   # http://localhost:8000
 ```
 
-**Security:** Always set the web server's document root to `public/`; never expose `.env` or `app/`. Use the router above with PHP's development server. Verify that `.env` cannot be downloaded after deployment.
+Run input validation tests with `php tests/task_validation.php`.
+
+**Security:** This app has no user authentication. Add access controls before deploying it publicly. Always set the web server's document root to `public/`; never expose `.env` or `app/`. Use the router above with PHP's development server. Verify that `.env` cannot be downloaded after deployment.
